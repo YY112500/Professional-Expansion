@@ -1,0 +1,364 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>小语种跨行业地图 | 职业路径知识库</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Helvetica, Arial, sans-serif;
+            background-color: #f8fafc;
+            color: #1e293b;
+            line-height: 1.5;
+            padding: 0 0 2rem;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 1.5rem;
+        }
+
+        /* Header */
+        .header {
+            background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+            color: white;
+            padding: 3rem 0;
+            text-align: center;
+            border-bottom: 4px solid #3b82f6;
+        }
+
+        .header h1 {
+            font-size: 2.2rem;
+            margin-bottom: 0.5rem;
+            letter-spacing: -0.01em;
+        }
+
+        .header p {
+            font-size: 1.1rem;
+            opacity: 0.9;
+            max-width: 600px;
+            margin: 0 auto;
+        }
+
+        .badge {
+            display: inline-block;
+            background: #3b82f6;
+            padding: 0.2rem 0.8rem;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            margin-bottom: 1rem;
+        }
+
+        /* 产品卡片 */
+        .products {
+            margin: 3rem 0;
+        }
+
+        .section-title {
+            font-size: 1.8rem;
+            font-weight: 600;
+            margin: 2rem 0 1.5rem;
+            text-align: center;
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 2rem;
+        }
+
+        .card {
+            background: white;
+            border-radius: 24px;
+            padding: 1.8rem;
+            box-shadow: 0 10px 25px -5px rgba(0,0,0,0.05), 0 8px 10px -6px rgba(0,0,0,0.02);
+            transition: transform 0.2s, box-shadow 0.2s;
+            border: 1px solid #e2e8f0;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 20px 30px -12px rgba(0,0,0,0.1);
+        }
+
+        .card h3 {
+            font-size: 1.5rem;
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+        }
+
+        .price {
+            font-size: 1.8rem;
+            font-weight: 700;
+            color: #0f172a;
+            margin: 1rem 0;
+        }
+
+        .price small {
+            font-size: 0.9rem;
+            font-weight: normal;
+            color: #64748b;
+        }
+
+        .desc {
+            color: #334155;
+            margin-bottom: 1.5rem;
+            flex-grow: 1;
+        }
+
+        .feature-list {
+            list-style: none;
+            margin: 1rem 0;
+        }
+
+        .feature-list li {
+            margin-bottom: 0.5rem;
+            padding-left: 1.5rem;
+            position: relative;
+        }
+
+        .feature-list li::before {
+            content: "✓";
+            color: #3b82f6;
+            font-weight: bold;
+            position: absolute;
+            left: 0;
+        }
+
+        .btn {
+            display: inline-block;
+            background-color: #3b82f6;
+            color: white;
+            text-decoration: none;
+            padding: 0.8rem 1.5rem;
+            border-radius: 40px;
+            font-weight: 500;
+            text-align: center;
+            transition: background 0.2s;
+            margin-top: 1rem;
+            border: none;
+            cursor: pointer;
+            font-size: 1rem;
+        }
+
+        .btn:hover {
+            background-color: #2563eb;
+        }
+
+        .btn-outline {
+            background-color: transparent;
+            border: 1px solid #3b82f6;
+            color: #3b82f6;
+        }
+
+        .btn-outline:hover {
+            background-color: #eff6ff;
+        }
+
+        /* 免费引流品特别样式 */
+        .card-free {
+            border: 2px solid #10b981;
+            background: #f0fdf4;
+        }
+
+        /* FAQ */
+        .faq {
+            margin: 3rem 0;
+            background: white;
+            border-radius: 32px;
+            padding: 2rem;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+        }
+
+        .faq h3 {
+            font-size: 1.5rem;
+            margin-bottom: 1rem;
+        }
+
+        .faq-item {
+            margin-bottom: 1.2rem;
+            border-bottom: 1px solid #e2e8f0;
+            padding-bottom: 1rem;
+        }
+
+        .faq-question {
+            font-weight: 600;
+            margin-bottom: 0.3rem;
+        }
+
+        .faq-answer {
+            color: #475569;
+        }
+
+        /* Footer */
+        .footer {
+            text-align: center;
+            padding: 2rem 0;
+            color: #64748b;
+            border-top: 1px solid #e2e8f0;
+            margin-top: 2rem;
+        }
+
+        @media (max-width: 640px) {
+            .container {
+                padding: 0 1rem;
+            }
+            .header h1 {
+                font-size: 1.6rem;
+            }
+            .card {
+                padding: 1.2rem;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<header class="header">
+    <div class="container">
+        <div class="badge">📘 小语种职业研究所</div>
+        <h1>你的专业，不止一条路</h1>
+        <p>从日语出发，跨行业地图完全公开 —— 只卖认知，不卖焦虑</p>
+    </div>
+</header>
+
+<div class="container">
+
+    <!-- 产品列表 -->
+    <div class="products">
+        <div class="section-title">📖 跨行业知识库</div>
+        <div class="grid">
+            <!-- 免费引流品 -->
+            <div class="card card-free">
+                <h3>🎁 速查手册 · 免费版</h3>
+                <div class="price">¥0 <small>免费领取</small></div>
+                <div class="desc">
+                    8个跨行业路径概览，快速了解小语种可以去的领域。
+                </div>
+                <ul class="feature-list">
+                    <li>游戏本地化 / 日服运营</li>
+                    <li>跨境电商 / 海外运营</li>
+                    <li>咨询 / 行研 / 专利</li>
+                    <li>文旅 / 媒体 / 财经</li>
+                </ul>
+                <a href="#" class="btn btn-outline" id="freeBtn">📥 立即免费领取</a>
+            </div>
+
+            <!-- 9.9元主推产品 -->
+            <div class="card">
+                <h3>🗺️ 完全地图 · 全行业版</h3>
+                <div class="price">¥9.9 <small>一次购买，永久阅读</small></div>
+                <div class="desc">
+                    20页深度报告，每一条路径包含：行业需求、岗位详解、公司名单、技能要求、薪资范围、发展天花板。
+                </div>
+                <ul class="feature-list">
+                    <li>8大行业全覆盖</li>
+                    <li>真实JD解读 + 避坑指南</li>
+                    <li>可直接写入简历的路径提示</li>
+                </ul>
+                <a href="#" class="btn" id="buyMapBtn">🔓 购买完全地图</a>
+            </div>
+
+            <!-- 深度档案（高价） -->
+            <div class="card">
+                <h3>🎮 游戏行业 · 深度档案</h3>
+                <div class="price">¥199 <small>限量版 · 单行业专精</small></div>
+                <div class="desc">
+                    50+页完整拆解：游戏本地化/日服运营入行全攻略。
+                </div>
+                <ul class="feature-list">
+                    <li>50家目标公司名单 + 内推渠道</li>
+                    <li>真实入行案例（5人）</li>
+                    <li>CAT工具教程 + 简历模板</li>
+                    <li>每年免费更新</li>
+                </ul>
+                <a href="#" class="btn" id="buyGameBtn">🎮 购买深度档案</a>
+            </div>
+        </div>
+    </div>
+
+    <!-- 资源包插件 -->
+    <div class="grid" style="margin-bottom: 2rem;">
+        <div class="card">
+            <h3>📦 日语转行资源包</h3>
+            <div class="price">¥49 <small>网盘一键获取</small></div>
+            <div class="desc">
+                简历模板、行业报告、面试问答、招聘渠道整理。
+            </div>
+            <a href="#" class="btn" id="resPackBtn">📦 购买资源包</a>
+        </div>
+    </div>
+
+    <!-- FAQ 常见问题 -->
+    <div class="faq">
+        <h3>❓ 常见问题</h3>
+        <div class="faq-item">
+            <div class="faq-question">购买后如何获取资料？</div>
+            <div class="faq-answer">支付成功后，您将立即看到下载链接（PDF或网盘地址），同时会发送到您填写的邮箱。所有资料均为电子版，可永久保存。</div>
+        </div>
+        <div class="faq-item">
+            <div class="faq-question">资料适合什么阶段的人？</div>
+            <div class="faq-answer">日语专业大一到大四、刚毕业迷茫的同学，或者想转行进入游戏/互联网的小语种学习者。我们只提供信息差和路径参考，不强制你行动。</div>
+        </div>
+        <div class="faq-item">
+            <div class="faq-question">可以退款吗？</div>
+            <div class="faq-answer">虚拟商品一旦售出，不支持退款。购买前可先免费领取《速查手册》体验内容质量。</div>
+        </div>
+        <div class="faq-item">
+            <div class="faq-question">资料多久更新一次？</div>
+            <div class="faq-answer">每半年更新一次数据（薪资、公司名单），已购买用户免费获取新版。</div>
+        </div>
+    </div>
+</div>
+
+<footer class="footer">
+    <div class="container">
+        <p>© 2025 小语种跨行业地图 | 专注知识分享，不制造焦虑</p>
+        <p style="margin-top: 0.5rem; font-size: 0.8rem;">联系微信: your_wechat_id (如有问题请添加)</p>
+    </div>
+</footer>
+
+<script>
+    // ================== 请务必修改下面的链接 ==================
+    // 替换成你的实际商品链接（面包多 / 爱发电 / 微信小商店 等）
+    // 如果没有，可以先留空或使用测试链接
+    
+    const freeLink = "https://mianbaoduo.com/xxxxxx";        // 免费手册的购买链接（0元商品）
+    const mapLink = "https://mianbaoduo.com/yyyyyy";        // 9.9元完全地图
+    const gameLink = "https://mianbaoduo.com/zzzzzz";       // 199元游戏深度档案
+    const resLink = "https://mianbaoduo.com/wwwwww";        // 49元资源包
+    
+    // 绑定按钮点击事件
+    document.getElementById('freeBtn').addEventListener('click', (e) => {
+        e.preventDefault();
+        if (freeLink && freeLink !== "#") window.open(freeLink, '_blank');
+        else alert("购买链接尚未配置，请联系客服。");
+    });
+    document.getElementById('buyMapBtn').addEventListener('click', (e) => {
+        e.preventDefault();
+        if (mapLink && mapLink !== "#") window.open(mapLink, '_blank');
+        else alert("购买链接尚未配置，请联系客服。");
+    });
+    document.getElementById('buyGameBtn').addEventListener('click', (e) => {
+        e.preventDefault();
+        if (gameLink && gameLink !== "#") window.open(gameLink, '_blank');
+        else alert("购买链接尚未配置，请联系客服。");
+    });
+    document.getElementById('resPackBtn').addEventListener('click', (e) => {
+        e.preventDefault();
+        if (resLink && resLink !== "#") window.open(resLink, '_blank');
+        else alert("购买链接尚未配置，请联系客服。");
+    });
+</script>
+
+</body>
+</html>
