@@ -1,0 +1,410 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>专业拓展地图 | 全专业跨行业知识库</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', sans-serif;
+            background: #f8fafc;
+            color: #0f172a;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+            color: white;
+            padding: 2rem 1.5rem 1.5rem;
+            text-align: center;
+        }
+        .header h1 {
+            font-size: 1.8rem;
+            margin-bottom: 0.5rem;
+        }
+        .search-box {
+            max-width: 500px;
+            margin: 1rem auto 0;
+            padding: 0.75rem 1rem;
+            border-radius: 60px;
+            border: none;
+            width: 90%;
+            font-size: 1rem;
+            background: white;
+            color: #0f172a;
+            outline: none;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+        .search-box:focus {
+            ring: 2px solid #3b82f6;
+        }
+
+        .breadcrumb {
+            background: white;
+            padding: 0.75rem 1.5rem;
+            border-bottom: 1px solid #e2e8f0;
+            font-size: 0.9rem;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+        }
+        .breadcrumb-item {
+            color: #3b82f6;
+            cursor: pointer;
+        }
+        .breadcrumb-item:hover { text-decoration: underline; }
+        .breadcrumb-current { color: #1e293b; font-weight: 500; }
+
+        .container {
+            max-width: 1280px;
+            margin: 0 auto;
+            padding: 2rem 1.5rem;
+            flex: 1;
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 1.8rem;
+        }
+        .card {
+            background: white;
+            border-radius: 24px;
+            padding: 1.5rem;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+            cursor: pointer;
+            transition: all 0.2s;
+            border: 1px solid #e2e8f0;
+        }
+        .card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 20px 25px -12px rgba(0,0,0,0.1);
+        }
+        .card h3 { font-size: 1.4rem; margin-bottom: 0.5rem; }
+        .card-desc { color: #475569; font-size: 0.9rem; margin-bottom: 1rem; }
+        .card-meta { color: #3b82f6; font-size: 0.8rem; }
+
+        .detail-card {
+            background: white;
+            border-radius: 32px;
+            padding: 2rem;
+            box-shadow: 0 10px 25px -5px rgba(0,0,0,0.05);
+        }
+        .detail-title { font-size: 1.8rem; font-weight: 700; margin-bottom: 0.5rem; }
+        .detail-sub { border-left: 4px solid #3b82f6; padding-left: 1rem; margin: 1rem 0; color: #334155; }
+        .industry-section { margin-bottom: 1.8rem; }
+        .industry-section h4 { font-size: 1.2rem; font-weight: 600; margin-bottom: 0.75rem; }
+        .industry-list { display: flex; flex-wrap: wrap; gap: 0.5rem; list-style: none; }
+        .industry-list li { background: #f1f5f9; padding: 0.3rem 1rem; border-radius: 30px; font-size: 0.85rem; }
+        .price-tag { font-size: 1.8rem; font-weight: 700; margin: 1rem 0; }
+        .btn-buy {
+            background: #3b82f6;
+            color: white;
+            border: none;
+            padding: 0.8rem 2rem;
+            border-radius: 40px;
+            font-weight: 500;
+            cursor: pointer;
+            display: inline-block;
+            text-decoration: none;
+        }
+        .back-btn {
+            background: #e2e8f0;
+            border: none;
+            padding: 0.5rem 1.2rem;
+            border-radius: 30px;
+            cursor: pointer;
+        }
+        .empty-msg { text-align: center; padding: 3rem; color: #64748b; }
+        footer {
+            text-align: center;
+            padding: 1.5rem;
+            font-size: 0.8rem;
+            color: #64748b;
+            border-top: 1px solid #e2e8f0;
+            background: white;
+        }
+        @media (max-width: 640px) {
+            .container { padding: 1rem; }
+            .detail-title { font-size: 1.4rem; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="header">
+    <h1>📚 专业拓展地图</h1>
+    <p>从让人头大的专业出发，发散至高薪行业 · 知识付费 + 信息差消除</p>
+    <input type="text" id="searchInput" class="search-box" placeholder="🔍 搜索专业名称 (如 日语、数学、哲学...)" autocomplete="off">
+</div>
+
+<div class="breadcrumb" id="breadcrumb"></div>
+<div class="container" id="app"></div>
+<footer>© 2025 专业拓展研究所 | 联系微信: career_helper (购买问题咨询)</footer>
+
+<script>
+    // ======================= 数据结构（可无限扩展）=======================
+    // 专业列表，包含分类和拓展方向ID映射
+    const majors = [
+        // 语言类
+        { id: "japanese", name: "日语", category: "语言类", icon: "🇯🇵", desc: "游戏、跨境、咨询 — 日语+X=稀缺" },
+        { id: "korean", name: "韩语", category: "语言类", icon: "🇰🇷", desc: "韩流娱乐、跨境电商、翻译" },
+        { id: "german", name: "德语", category: "语言类", icon: "🇩🇪", desc: "汽车、机械、专利、哲学" },
+        { id: "french", name: "法语", category: "语言类", icon: "🇫🇷", desc: "奢侈品、非洲外派、红酒贸易" },
+        { id: "spanish", name: "西班牙语", category: "语言类", icon: "🇪🇸", desc: "拉美贸易、体育营销" },
+        { id: "russian", name: "俄语", category: "语言类", icon: "🇷🇺", desc: "能源贸易、跨境电商(东欧)" },
+        // 理工类（头大专业）
+        { id: "math", name: "数学", category: "理工类", icon: "📐", desc: "金融量化、数据科学、算法" },
+        { id: "physics", name: "物理", category: "理工类", icon: "⚛️", desc: "半导体、量化、教培" },
+        { id: "cs", name: "计算机", category: "理工类", icon: "💻", desc: "开发、算法、产品" },
+        { id: "mech", name: "机械工程", category: "理工类", icon: "🔧", desc: "新能源、汽车、自动化" },
+        { id: "chem", name: "化学/材料", category: "理工类", icon: "🧪", desc: "半导体、医药、检测" },
+        // 人文社科类
+        { id: "chinese", name: "汉语言文学", category: "人文社科类", icon: "📖", desc: "新媒体、文案、出版、教师" },
+        { id: "history", name: "历史学", category: "人文社科类", icon: "🏛️", desc: "博物馆、文旅、编辑" },
+        { id: "philosophy", name: "哲学", category: "人文社科类", icon: "🤔", desc: "管理咨询、公关、考公" },
+        { id: "sociology", name: "社会学", category: "人文社科类", icon: "👥", desc: "用户研究、市场调研、公益" },
+        // 经管类
+        { id: "economics", name: "经济学", category: "经管类", icon: "📈", desc: "行研、投行、咨询" },
+        { id: "business", name: "工商管理", category: "经管类", icon: "📊", desc: "管培、运营、人力" }
+    ];
+
+    // 拓展方向详情 (key: 专业id, value: 拓展方向数组)
+    const expansions = {
+        japanese: [
+            { id: "jp_game", name: "🎮 游戏本地化/日服运营", shortDesc: "二次元出海急需",
+              industryDetail: { fullTitle: "游戏行业（日语本地化）", overview: "国内游戏公司出海日本，高薪稀缺。", typicalJobs: ["本地化专员","日服运营"], requiredSkills: ["N1","CAT工具"], companies: ["米哈游","网易"], salary: "12-18K", price: 199, buyLink: "#" } },
+            { id: "jp_ec", name: "📦 跨境电商(日本站)", shortDesc: "亚马逊/乐天运营",
+              industryDetail: { fullTitle: "日本电商运营", overview: "中国卖家急需日语人才。", typicalJobs: ["运营","客服"], requiredSkills: ["日语邮件","数据分析"], companies: ["安克创新"], salary: "8-12K+提成", price: 129, buyLink: "#" } }
+        ],
+        korean: [
+            { id: "kr_ent", name: "🎬 韩流娱乐经纪", shortDesc: "偶像产业、版权商务",
+              industryDetail: { fullTitle: "韩国娱乐产业", overview: "韩语+娱乐洞察。", typicalJobs: ["经纪助理","粉丝运营"], requiredSkills: ["Topik6","谈判"], companies: ["SM","YG"], salary: "8-15K", price: 179, buyLink: "#" } }
+        ],
+        german: [
+            { id: "de_auto", name: "🚗 汽车/德企技术", shortDesc: "大众、博世项目",
+              industryDetail: { fullTitle: "德企汽车行业", overview: "技术文档/项目管理。", typicalJobs: ["技术翻译","项目助理"], requiredSkills: ["德语B2","机械基础"], companies: ["大众","奔驰"], salary: "12-20K", price: 199, buyLink: "#" } }
+        ],
+        french: [
+            { id: "fr_lux", name: "💎 奢侈品管理", shortDesc: "LVMH、开云",
+              industryDetail: { fullTitle: "奢侈品行业", overview: "零售/市场急需法语人才。", typicalJobs: ["店铺管培","市场助理"], requiredSkills: ["法语商务","服务意识"], companies: ["LVMH","爱马仕"], salary: "10-15K", price: 169, buyLink: "#" } }
+        ],
+        spanish: [
+            { id: "es_trade", name: "📦 拉美贸易物流", shortDesc: "美客多/货运",
+              industryDetail: { fullTitle: "拉美贸易", overview: "西语+外贸。", typicalJobs: ["海外销售","客服"], requiredSkills: ["DELE B2","抗压"], companies: ["美客多","阿里"], salary: "9-15K", price: 99, buyLink: "#" } }
+        ],
+        russian: [
+            { id: "ru_energy", name: "🛢️ 能源/贸易", shortDesc: "石油天然气、对俄贸易",
+              industryDetail: { fullTitle: "俄语能源贸易", overview: "一带一路俄语区需求。", typicalJobs: ["商务翻译","贸易跟单"], requiredSkills: ["俄语专八","外贸"], companies: ["中石油","中俄贸易公司"], salary: "10-18K", price: 149, buyLink: "#" } }
+        ],
+        // 数学
+        math: [
+            { id: "math_quant", name: "📈 金融量化", shortDesc: "私募/券商量化研究员",
+              industryDetail: { fullTitle: "量化金融", overview: "数学+编程=高薪。", typicalJobs: ["量化研究员","风险模型"], requiredSkills: ["Python","统计学","金融"], companies: ["九坤","幻方","中信"], salary: "30-60K", price: 249, buyLink: "#" } },
+            { id: "math_data", name: "📊 数据科学家", shortDesc: "互联网大厂数据分析",
+              industryDetail: { fullTitle: "数据科学", overview: "数学背景强。", typicalJobs: ["数据分析师","算法"], requiredSkills: ["SQL","机器学习"], companies: ["字节","腾讯"], salary: "20-40K", price: 199, buyLink: "#" } }
+        ],
+        physics: [
+            { id: "phy_semi", name: "🔬 半导体/芯片", shortDesc: "工艺工程师、器件物理",
+              industryDetail: { fullTitle: "半导体行业", overview: "物理背景进芯片厂。", typicalJobs: ["工艺工程师","产品工程师"], requiredSkills: ["固体物理","半导体工艺"], companies: ["中芯国际","华为海思"], salary: "15-30K", price: 199, buyLink: "#" } }
+        ],
+        cs: [
+            { id: "cs_dev", name: "💻 后端/算法工程师", shortDesc: "互联网核心岗位",
+              industryDetail: { fullTitle: "软件开发", overview: "高薪但卷。", typicalJobs: ["后端开发","算法"], requiredSkills: ["Java/Python","数据结构"], companies: ["阿里","字节"], salary: "25-50K", price: 199, buyLink: "#" } }
+        ],
+        mech: [
+            { id: "mech_newenergy", name: "🔋 新能源/汽车", shortDesc: "宁德时代、比亚迪",
+              industryDetail: { fullTitle: "新能源汽车", overview: "机械+电控。", typicalJobs: ["结构工程师","电池包设计"], requiredSkills: ["CAD","力学"], companies: ["比亚迪","宁德时代"], salary: "12-22K", price: 149, buyLink: "#" } }
+        ],
+        chem: [
+            { id: "chem_semi", name: "🧪 半导体材料", shortDesc: "光刻胶、电子化学品",
+              industryDetail: { fullTitle: "半导体材料", overview: "化学化工新方向。", typicalJobs: ["工艺工程师","研发"], requiredSkills: ["有机化学","洁净室"], companies: ["华虹","中芯"], salary: "12-20K", price: 159, buyLink: "#" } }
+        ],
+        chinese: [
+            { id: "chi_newmedia", name: "✍️ 新媒体运营", shortDesc: "内容创作、短视频",
+              industryDetail: { fullTitle: "新媒体行业", overview: "文字功底+网感。", typicalJobs: ["文案策划","公众号运营"], requiredSkills: ["写作","数据分析"], companies: ["字节跳动","咪蒙团队"], salary: "8-15K", price: 99, buyLink: "#" } }
+        ],
+        history: [
+            { id: "his_culture", name: "🏺 文旅/博物馆", shortDesc: "策展、讲解、研学",
+              industryDetail: { fullTitle: "文旅行业", overview: "历史学+服务。", typicalJobs: ["博物馆讲解","研学导师"], requiredSkills: ["表达","历史知识"], companies: ["携程","各地博物馆"], salary: "6-10K", price: 79, buyLink: "#" } }
+        ],
+        philosophy: [
+            { id: "phi_consult", name: "💼 管理咨询", shortDesc: "逻辑思维+结构化表达",
+              industryDetail: { fullTitle: "咨询行业", overview: "哲学系逻辑优势。", typicalJobs: ["咨询顾问","研究助理"], requiredSkills: ["PPT","逻辑分析"], companies: ["麦肯锡","波士顿"], salary: "15-25K", price: 199, buyLink: "#" } }
+        ],
+        sociology: [
+            { id: "soc_user", name: "👥 用户研究", shortDesc: "互联网UX/用户调研",
+              industryDetail: { fullTitle: "用户研究", overview: "社会学方法+同理心。", typicalJobs: ["用户研究员","市场分析"], requiredSkills: ["访谈","SPSS"], companies: ["腾讯","网易"], salary: "12-20K", price: 129, buyLink: "#" } }
+        ],
+        economics: [
+            { id: "eco_research", name: "📉 行业研究", shortDesc: "券商研究所、基金",
+              industryDetail: { fullTitle: "金融行研", overview: "经济+财务分析。", typicalJobs: ["研究员","分析师助理"], requiredSkills: ["估值建模","财报分析"], companies: ["中信","中金"], salary: "20-40K", price: 229, buyLink: "#" } }
+        ],
+        business: [
+            { id: "bus_mgt", name: "📋 管培/运营", shortDesc: "大厂综合管理",
+              industryDetail: { fullTitle: "企业管培生", overview: "快速成长通道。", typicalJobs: ["管理培训生","运营专员"], requiredSkills: ["Excel","沟通"], companies: ["宝洁","联合利华"], salary: "10-18K", price: 99, buyLink: "#" } }
+        ]
+    };
+
+    // 当前导航状态
+    let navStack = ['majors'];
+    let currentMajorId = null;
+    let currentExpansionId = null;
+    let filterText = '';  // 搜索关键字
+
+    const breadcrumbDiv = document.getElementById('breadcrumb');
+    const contentArea = document.getElementById('app');
+    const searchInput = document.getElementById('searchInput');
+
+    // 渲染面包屑
+    function renderBreadcrumb() {
+        let html = `<div class="breadcrumb-item" data-nav="majors">🏠 所有专业</div>`;
+        if (navStack.includes('major') && currentMajorId) {
+            const major = majors.find(m => m.id === currentMajorId);
+            if (major) {
+                html += `<span class="breadcrumb-sep">›</span>`;
+                html += `<div class="breadcrumb-item" data-nav="major:${currentMajorId}">${major.icon} ${major.name}</div>`;
+            }
+        }
+        if (navStack.includes('expansion') && currentExpansionId && currentMajorId) {
+            const exp = expansions[currentMajorId]?.find(e => e.id === currentExpansionId);
+            if (exp) {
+                html += `<span class="breadcrumb-sep">›</span>`;
+                html += `<div class="breadcrumb-current">📌 ${exp.name}</div>`;
+            }
+        }
+        breadcrumbDiv.innerHTML = html;
+        document.querySelectorAll('.breadcrumb-item').forEach(el => {
+            el.addEventListener('click', (e) => {
+                const nav = el.getAttribute('data-nav');
+                if (nav === 'majors') showMajors();
+                else if (nav.startsWith('major:')) showExpansions(nav.split(':')[1]);
+            });
+        });
+    }
+
+    // 显示专业列表（支持搜索过滤）
+    function showMajors() {
+        navStack = ['majors'];
+        currentMajorId = null;
+        currentExpansionId = null;
+        renderBreadcrumb();
+
+        let filteredMajors = majors;
+        if (filterText.trim() !== '') {
+            const kw = filterText.trim().toLowerCase();
+            filteredMajors = majors.filter(m => m.name.toLowerCase().includes(kw) || m.category.toLowerCase().includes(kw));
+        }
+        if (filteredMajors.length === 0) {
+            contentArea.innerHTML = `<div class="empty-msg">😢 没有找到相关专业，试试其他关键词～</div>`;
+            return;
+        }
+        // 按分类分组展示
+        const grouped = {};
+        filteredMajors.forEach(m => { if (!grouped[m.category]) grouped[m.category] = []; grouped[m.category].push(m); });
+        let html = '';
+        for (const [cat, list] of Object.entries(grouped)) {
+            html += `<h2 style="margin: 1.5rem 0 1rem 0;">📂 ${cat}</h2><div class="grid">`;
+            list.forEach(m => {
+                html += `<div class="card" data-major-id="${m.id}">
+                            <h3>${m.icon} ${m.name}</h3>
+                            <div class="card-desc">${m.desc}</div>
+                            <div class="card-meta">🔍 点击查看拓展方向 →</div>
+                         </div>`;
+            });
+            html += `</div>`;
+        }
+        contentArea.innerHTML = html;
+        document.querySelectorAll('[data-major-id]').forEach(card => {
+            card.addEventListener('click', () => showExpansions(card.getAttribute('data-major-id')));
+        });
+    }
+
+    // 显示专业下的拓展方向
+    function showExpansions(majorId) {
+        const major = majors.find(m => m.id === majorId);
+        if (!major) return;
+        const exps = expansions[majorId];
+        if (!exps || exps.length === 0) {
+            contentArea.innerHTML = `<div class="empty-msg">⏳ 该专业拓展方向筹备中，敬请期待！</div>`;
+            return;
+        }
+        navStack = ['majors', 'major'];
+        currentMajorId = majorId;
+        currentExpansionId = null;
+        renderBreadcrumb();
+
+        let html = `<h2>${major.icon} ${major.name} · 拓展方向</h2>
+                    <p style="margin-bottom: 1.5rem;">选择感兴趣的领域，查看详细行业知识</p><div class="grid">`;
+        exps.forEach(exp => {
+            html += `<div class="card" data-exp-id="${exp.id}">
+                        <h3>${exp.name}</h3>
+                        <div class="card-desc">${exp.shortDesc}</div>
+                        <div class="card-meta">📘 点击查看行业详情 + 购买资料 →</div>
+                     </div>`;
+        });
+        html += `</div>`;
+        contentArea.innerHTML = html;
+        document.querySelectorAll('[data-exp-id]').forEach(card => {
+            card.addEventListener('click', () => showIndustryDetail(majorId, card.getAttribute('data-exp-id')));
+        });
+    }
+
+    // 显示行业详情
+    function showIndustryDetail(majorId, expId) {
+        const major = majors.find(m => m.id === majorId);
+        const exp = expansions[majorId]?.find(e => e.id === expId);
+        if (!major || !exp) return;
+        navStack = ['majors', 'major', 'expansion'];
+        currentMajorId = majorId;
+        currentExpansionId = expId;
+        renderBreadcrumb();
+
+        const d = exp.industryDetail;
+        const buyLink = d.buyLink && d.buyLink !== "#" ? d.buyLink : null;
+        let html = `<div class="detail-card">
+            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap;">
+                <h2 class="detail-title">${d.fullTitle}</h2>
+                <button class="back-btn" id="backBtn">← 返回拓展方向</button>
+            </div>
+            <div class="detail-sub">${exp.name} · ${exp.shortDesc}</div>
+            <div class="industry-section"><h4>📌 行业概述</h4><p>${d.overview}</p></div>
+            <div class="industry-section"><h4>💼 典型岗位</h4><ul class="industry-list">${d.typicalJobs.map(j => `<li>${j}</li>`).join('')}</ul></div>
+            <div class="industry-section"><h4>🔧 核心技能</h4><ul class="industry-list">${d.requiredSkills.map(s => `<li>${s}</li>`).join('')}</ul></div>
+            <div class="industry-section"><h4>🏢 代表公司</h4><ul class="industry-list">${d.companies.map(c => `<li>${c}</li>`).join('')}</ul></div>
+            <div class="industry-section"><h4>💰 薪资参考</h4><p style="background:#f1f5f9; padding:0.5rem 1rem; border-radius:16px;">${d.salary}</p></div>
+            <div class="price-tag">📘 深度行业档案 · ¥${d.price}</div>
+            ${buyLink ? `<a href="${buyLink}" target="_blank" class="btn-buy">立即购买完整资料 (PDF)</a>` : `<button class="btn-buy" id="tempBuy" style="background:#94a3b8;">购买链接即将上线，联系微信</button>`}
+            <p style="margin-top:1rem; font-size:0.8rem;">✅ 购买后获取入行案例、JD拆解、公司名单等完整PDF</p>
+        </div>`;
+        contentArea.innerHTML = html;
+        document.getElementById('backBtn')?.addEventListener('click', () => showExpansions(majorId));
+        const temp = document.getElementById('tempBuy');
+        if (temp) temp.addEventListener('click', () => alert("请添加微信 career_helper 获取购买方式。"));
+    }
+
+    // 监听搜索输入
+    searchInput.addEventListener('input', (e) => {
+        filterText = e.target.value;
+        // 如果当前在专业列表页面，则刷新列表；否则返回专业列表并应用搜索
+        if (navStack.length === 1 && navStack[0] === 'majors') {
+            showMajors();
+        } else {
+            // 不在专业列表，先回到专业列表再搜索
+            showMajors();
+        }
+    });
+
+    // 初始加载
+    showMajors();
+</script>
+</body>
+</html>
